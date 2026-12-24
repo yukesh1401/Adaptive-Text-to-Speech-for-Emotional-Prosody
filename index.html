@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Emotional TTS Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+        h1 {
+            color: #333;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            font-size: 16px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        button {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        audio {
+            margin-top: 20px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Adaptive Emotional Text-to-Speech</h1>
+    
+    <textarea id="text-input" rows="4" cols="50" placeholder="Enter text here..."></textarea>
+    <br><br>
+
+    <button onclick="generateSpeech()">Generate Speech</button>
+    
+    <h3>Output:</h3>
+    <audio id="audio" controls></audio>
+
+    <h3 id="emotion-output"></h3>
+
+    
+    
+    
+</body>
+<script>
+    async function generateSpeech() {
+        const textInput = document.getElementById('text-input').value;
+    
+        const response = await fetch('http://127.0.0.1:5000/synthesize', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ text: textInput })
+        });
+    
+        if (!response.ok) {
+            alert("Failed to synthesize speech");
+            throw new Error('Network response was not ok');
+        }
+    
+        // Extract detected emotion from response header
+        const emotion = response.headers.get("Emotion");
+        document.getElementById("emotion-output").innerText = `Detected Emotion: ${emotion}`;
+    
+        const blob = await response.blob();
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = document.getElementById('audio');
+        audio.src = audioUrl;
+        audio.play();
+    }
+    </script>
+</html>

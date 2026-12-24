@@ -1,0 +1,7 @@
+*.pt
+backend/data/*
+frontend/outputs/*
+env/*
+backend/FastSpeech2/*
+*.json
+backend/config
